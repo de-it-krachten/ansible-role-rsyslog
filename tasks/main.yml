@@ -7,7 +7,17 @@
   become: yes
   notify: Restart rsyslog
 
-- name: Create configuration from template
+- name: Create main configuration from template
+  ansible.builtin.template:
+    src: "{{ rsyslog_conf_template }}"
+    dest: "{{ rsyslog_conf }}"
+    mode: "0644"
+  become: yes
+  loop: "{{ rsyslog_confd }}"
+  notify: Restart rsyslog
+  when: rsyslog_conf_template is defined and rsyslog_conf_template | length > 0
+
+- name: Create drop-in configuration from template
   ansible.builtin.template:
     src: "{{ item }}"
     dest: /etc/rsyslog.d/{{ item | basename | regex_replace('\.j2') }}
@@ -15,3 +25,10 @@
   become: yes
   loop: "{{ rsyslog_confd }}"
   notify: Restart rsyslog
+
+- name: Replace /var/log into /var/log/syslog
+  ansible.builtin.replace:
+    path: "{{ rsyslog_conf }}"
+    regexp: '/var/log(?!/syslog)'
+    replace: '/var/log/syslog'
+  when: rsyslog_log_path is defined and rsyslog_log_path | length > 0
