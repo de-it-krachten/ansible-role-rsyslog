@@ -55,6 +55,15 @@ rsyslog_packages:
 rsyslog_services:
   - rsyslog
 
+# Rsyslog config template
+# rsyslog_conf_template: templates/rsyslog.conf.j2
+
+# Rsyslog main config file
+rsyslog_conf: /etc/rsyslog.conf
+
+# Rsyslog default log location
+# rsyslog_log_path: /var/log/syslog
+
 # Custom configuration
 rsyslog_confd: []
 </pre></code>
@@ -68,6 +77,9 @@ rsyslog_confd: []
 - name: sample playbook for role 'rsyslog'
   hosts: all
   become: 'yes'
+  vars:
+    molecule_driver: '{{ lookup(''env'', ''MOLECULE_DRIVER_NAME'') }}'
+    rsyslog_log_path: /var/log/syslog
   tasks:
     - name: Include role 'rsyslog'
       ansible.builtin.include_role:

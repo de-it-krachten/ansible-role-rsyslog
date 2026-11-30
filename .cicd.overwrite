@@ -17,3 +17,6 @@ platforms:
 molecule:
   requirements:
     roles_extra: []
+  converge:
+    vars:
+      rsyslog_log_path: /var/log/syslog
